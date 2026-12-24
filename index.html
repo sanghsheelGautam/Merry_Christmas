@@ -192,7 +192,8 @@ body:not(.go) .hero,body:not(.go) .hero *{animation-play-state:paused!important}
 .slot .sn{position:absolute;left:6px;top:5px;font-size:11px;background:rgba(0,0,0,.6);border-radius:8px;padding:1px 7px;color:#fff;font-weight:500;z-index:2}
 .slot button{position:absolute;bottom:5px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:14px;z-index:2}
 .slot .sr{left:5px}.slot .sd{right:5px;background:rgba(215,40,75,.9)}
-.mbtn{display:inline-block;margin:4px 8px 0 0;padding:10px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:14px;font-family:inherit}
+.fi{display:block!important;position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.mbtn{position:relative;display:inline-block;margin:4px 8px 0 0;padding:10px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:14px;font-family:inherit}
 .mbtn:hover{background:rgba(255,255,255,.22)}
 
 /* 3D MEMORY RING */
@@ -339,18 +340,22 @@ body:not(.go) .hero,body:not(.go) .hero *{animation-play-state:paused!important}
   <div class="frame" id="lbBox"><div class="m" id="lbMedia"></div></div>
   <div class="q"><p class="hi" id="qHi"></p><p class="en" id="qEn"></p></div>
 </div>
-<div class="ups" style="display:none"><button class="up" id="mgrBtn">📷 Photos &amp; reels</button></div>
+<div class="ups" style="display:none">
+  <label class="up">📷 Add photos<input class="fi" type="file" id="file2" accept="image/*" multiple></label>
+  <label class="up">🎬 Add videos<input class="fi" type="file" id="vfile2" accept="video/*" multiple></label>
+  <button class="up" id="mgrBtn">⚙ Manage</button>
+</div>
 <div class="mgr" id="mgr"><div class="mgr-in">
   <button class="lbx mgr-x" id="mgrx" aria-label="Close">✕</button>
   <h3 class="serif" style="font-size:26px;margin-top:0">Photos &amp; Videos</h3>
   <p class="note">Kam se kam 5 slots. <b>＋</b> se khali slot bharo, <b>↻</b> se usi jagah nayi photo lagao, <b>✕</b> se delete karo. Sab kuch is device par save rehta hai — reload karne par nahi hatega.</p>
   <h3>📷 Photos <small id="cntP"></small></h3>
   <div class="slots" id="slotsP"></div>
-  <label class="mbtn">＋ Add photos<input type="file" id="file" accept="image/*" multiple hidden></label>
+  <label class="mbtn">＋ Add photos<input class="fi" type="file" id="file" accept="image/*" multiple></label>
   <h3>🎬 Videos / reels <small id="cntV"></small></h3>
   <div class="slots" id="slotsV"></div>
-  <label class="mbtn">＋ Add videos<input type="file" id="vfile" accept="video/*" multiple hidden></label>
-  <input type="file" id="slotIn" hidden>
+  <label class="mbtn">＋ Add videos<input class="fi" type="file" id="vfile" accept="video/*" multiple></label>
+  <input class="fi" type="file" id="slotIn">
   <h3>🔗 Dusron ko dikhane ke liye</h3>
   <p class="note">Ye photos sirf is device/browser mein save hain. Girlfriend ke phone par dikhane ke liye: <b>Export</b> dabao, zip kholo, <code>media</code> folder ko <code>index.html</code> ke saath rakh ke dobara deploy karo. (Ya photos mujhe chat mein bhejo, main seedha website mein daal dunga.)</p>
   <button class="mbtn" id="expBtn">⬇ Export for sharing</button>
@@ -406,7 +411,7 @@ function placeholder(i){
   x.fillStyle='rgba(255,255,255,.95)';x.textAlign='center';
   x.font='220px serif';x.fillText('♥',320,440);
   x.font='italic 40px Georgia';x.fillText('our photo #'+(i+1),320,530);
-  x.font='26px sans-serif';x.fillText('tap “Add our photos”',320,580);
+  x.font='26px sans-serif';x.fillText('tap to add from gallery',320,580);
   return c.toDataURL('image/jpeg',.85);
 }
 let photos = Array.from({length:9},(_,i)=>placeholder(i));
@@ -455,7 +460,7 @@ function renderGrid(){
     f.addEventListener('pointermove',e=>{const r=f.getBoundingClientRect();t.tx=((e.clientX-r.left)/r.width-.5)*22;t.ty=-((e.clientY-r.top)/r.height-.5)*22});
     f.addEventListener('pointerenter',()=>{bgLock=true;clearTimeout(bgLockT);setBg(t.u,t.g1,t.g2)});
     f.addEventListener('pointerleave',()=>{t.tx=0;t.ty=0;clearTimeout(bgLockT);bgLockT=setTimeout(()=>{bgLock=false;bgIdx=-1},1400)});
-    f.addEventListener('click',e=>openMedia(tiles.map(x=>({k:'img',u:x.u,g1:x.g1,g2:x.g2})),tiles.indexOf(t),e));
+    f.addEventListener('click',e=>needPick('p')||openMedia(tiles.map(x=>({k:'img',u:x.u,g1:x.g1,g2:x.g2})),tiles.indexOf(t),e));
     grid.appendChild(f);tiles.push(t);io.observe(f);
   });
   // avatar + highlights
@@ -817,8 +822,8 @@ function renderReels(){
     const [a,b]=PAL[(i*2+1)%PAL.length];
     const d=document.createElement('div');d.className='reel';d.style.cssText=`--g1:${a};--g2:${b}`;
     d.innerHTML=r.k==='vid'?`<video src="${r.u}" muted loop playsinline preload="metadata"></video><span class="tag">▶ reel ${i+1}</span>`
-      :`<div class="ph"><div><b>▶</b>your reel here<br><small>tap “Add reels”</small></div></div>`;
-    d.addEventListener('click',e=>openMedia(reelItems(),i,e));
+      :`<div class="ph"><div><b>▶</b>your reel here<br><small>tap here to add from gallery</small></div></div>`;
+    d.addEventListener('click',e=>needPick('v')||openMedia(reelItems(),i,e));
     rs.appendChild(d);rio.observe(d);
   });
 }
@@ -855,7 +860,7 @@ function renderRing(){
     const [a,b]=PAL[k%PAL.length],d=document.createElement('div');d.className='rc';
     d.style.cssText=`--w:${w}px;--g1:${a};--g2:${b};transform:rotateY(${k*ring.step}deg) translateZ(${ring.r}px)`;
     d.innerHTML=`<img src="${u}" alt="" draggable="false">`;
-    d.addEventListener('click',e=>{if(ring.moved>6)return;openMedia(list.map((x,j)=>({k:'img',u:x,g1:PAL[j%PAL.length][0],g2:PAL[j%PAL.length][1]})),k,e)});
+    d.addEventListener('click',e=>{if(ring.moved>6||needPick('p'))return;openMedia(list.map((x,j)=>({k:'img',u:x,g1:PAL[j%PAL.length][0],g2:PAL[j%PAL.length][1]})),k,e)});
     rot.appendChild(d);ring.cards.push(d);
   });
 }
@@ -882,7 +887,7 @@ function renderMem(){
     d.className='mc';d.style.cssText=`--g1:${a};--g2:${b}`;
     d.innerHTML=`<div class="pw"><figure class="pol rv3" style="--rot:${i%2?3.5:-3.5}deg;--ry:${left?-35:35}deg;--tx:${left?-60:60}px"><div class="im"><img src="${m.u}" alt="" loading="lazy"></div><figcaption>${m.title}</figcaption></figure></div>`
       +`<div class="tx rv" style="--d:150ms"><span class="when">${m.when}</span><h3 class="serif">${m.title}</h3><p>${m.text}</p><p class="hin">${m.hi}</p></div>`;
-    d.querySelector('.pol').addEventListener('click',e=>openMedia(items.map(x=>({k:'img',u:x.u,g1:x.g[0],g2:x.g[1]})),i,e));
+    d.querySelector('.pol').addEventListener('click',e=>needPick('p')||openMedia(items.map(x=>({k:'img',u:x.u,g1:x.g[0],g2:x.g[1]})),i,e));
     tl.appendChild(d);io.observe(d.querySelector('.pol'));io.observe(d.querySelector('.tx'));
   });
 }
@@ -940,7 +945,7 @@ function renderMem(){
 const MINSLOTS=5,MAXP=40,MAXV=12;
 const slots={p:Array(MINSLOTS).fill(null),v:Array(MINSLOTS).fill(null)};
 const server={p:[],v:[]};
-let busy=false;
+let busy=false,editMode=false;
 const DB={db:null,
   open(){return new Promise(res=>{try{const r=indexedDB.open('xmas-annu',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})},
   put(k,v){return new Promise(res=>{if(!this.db)return res();try{const q=this.db.transaction('m','readwrite').objectStore('m').put(v,k);q.onsuccess=q.onerror=()=>res()}catch(e){res()}})},
@@ -988,6 +993,12 @@ function pickSlot(kind,i){const inp=$('#slotIn');inp.accept=kind==='p'?'image/*'
 $('#slotIn').onchange=e=>{const f=e.target.files[0];if(f)addFiles(e.target.dataset.kind,[f],+e.target.dataset.i)};
 $('#file').onchange=e=>{addFiles('p',[...e.target.files]);e.target.value=''};
 $('#vfile').onchange=e=>{addFiles('v',[...e.target.files]);e.target.value=''};
+$('#file2').onchange=e=>{addFiles('p',[...e.target.files]);e.target.value=''};
+$('#vfile2').onchange=e=>{addFiles('v',[...e.target.files]);e.target.value=''};
+function needPick(kind){
+  if(editMode&&(kind==='p'?photos===PH:reels.every(r=>r.k==='ph'))){(kind==='p'?$('#file'):$('#vfile')).click();return true}
+  return false;
+}
 function renderMgr(){
   for(const kind of ['p','v']){
     const box=$(kind==='p'?'#slotsP':'#slotsV'),max=kind==='p'?MAXP:MAXV;box.innerHTML='';
@@ -1043,7 +1054,7 @@ async function initMedia(){
   try{const r=await fetch('media/manifest.json',{cache:'no-store'});if(r.ok){const j=await r.json();server.p=j.photos||[];server.v=j.videos||[]}}catch(e){}
   const hasServer=server.p.length||server.v.length;
   const showEd=location.hash==='#edit'||(!hasServer&&location.hash!=='#view');
-  $('.ups').style.display=showEd?'flex':'none';
+  editMode=showEd;$('.ups').style.display=showEd?'flex':'none';
   renderMgr();
   if(slots.p.some(Boolean)||slots.v.some(Boolean)||hasServer)await refresh();
 }
